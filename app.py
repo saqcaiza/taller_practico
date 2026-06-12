@@ -7,7 +7,7 @@ VERSION = "1.0.0"
 @app.route("/")
 def index():
     try:
-        # Conexión a PostgreSQL (el host "db" coincidirá con Docker Compose)
+       
         conexion = psycopg2.connect(
             host="db",
             database="taller_db",
@@ -16,16 +16,14 @@ def index():
         )
         cursor = conexion.cursor()
         
-        # Verificar versión de PostgreSQL
+     
         cursor.execute("SELECT version();")
         db_version = cursor.fetchone()[0]
-
-        # Intentar consultar una tabla de usuarios
         html_usuarios = ""
         try:
             cursor.execute("SELECT id, nombre FROM usuarios;")
             usuarios = cursor.fetchall()
-            html_usuarios = "<h3>Usuarios Registrados:</h3><ul class='user-list'>"
+            html_usuarios = "<h3>Usuarios:</h3><ul class='user-list'>"
             for u in usuarios:
                 html_usuarios += f"""
                 <li class='user-item'>
@@ -36,12 +34,11 @@ def index():
             html_usuarios += "</ul>"
         except psycopg2.errors.UndefinedTable:
             conexion.rollback()
-            html_usuarios = "<p class='no-table'><em>⚠️ La tabla 'usuarios' aún no existe. Créala en pgAdmin.</em></p>"
+            html_usuarios = "<p class='no-table'><em> tabla 'usuarios' aún no existe.</em></p>"
 
         cursor.close()
         conexion.close()
 
-        # Tu bloque HTML original ahora envuelto en una tarjeta elegante con CSS
         return f"""
         <!DOCTYPE html>
         <html lang="es">
